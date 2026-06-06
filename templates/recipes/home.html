@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Bosh sahifa{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 text-center mb-5">
+        <h1 class="display-4">🍳 Recipe Book ga xush kelibsiz!</h1>
+        <p class="lead">Mazali taomlar dunyosiga sayohat qiling</p>
+        <a href="{% url 'recipe_list' %}" class="btn btn-primary btn-lg">Barcha taomlarni ko'rish</a>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4">📌 Eng so'nggi taomlar</h2>
+    </div>
+    {% for recipe in latest_recipes %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                {% if recipe.image %}
+                    <img src="{{ recipe.image.url }}" class="card-img-top" alt="{{ recipe.title }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-image fa-3x"></i>
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ recipe.title }}</h5>
+                    <p class="card-text">{{ recipe.description|truncatewords:20 }}</p>
+                    <a href="{% url 'recipe_detail' recipe.id %}" class="btn btn-primary">Batafsil</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center">
+            <p>Hozircha taomlar mavjud emas.</p>
+        </div>
+    {% endfor %}
+</div>
+
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="text-center mb-4">❤️ Eng mashhur taomlar</h2>
+    </div>
+    {% for recipe in popular_recipes %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                {% if recipe.image %}
+                    <img src="{{ recipe.image.url }}" class="card-img-top" alt="{{ recipe.title }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-image fa-3x"></i>
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ recipe.title }}</h5>
+                    <p class="card-text">{{ recipe.description|truncatewords:20 }}</p>
+                    <p class="text-danger">❤️ {{ recipe.total_likes }} like</p>
+                    <a href="{% url 'recipe_detail' recipe.id %}" class="btn btn-primary">Batafsil</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center">
+            <p>Hozircha taomlar mavjud emas.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

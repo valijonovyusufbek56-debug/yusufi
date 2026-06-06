@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ recipe.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        {% if recipe.image %}
+            <img src="{{ recipe.image.url }}" class="img-fluid rounded" alt="{{ recipe.title }}">
+        {% endif %}
+        
+        <h1 class="mt-3">{{ recipe.title }}</h1>
+        <p class="text-muted">
+            <i class="fas fa-user"></i> {{ recipe.created_by.username }} | 
+            <i class="fas fa-calendar"></i> {{ recipe.created_at|date:"d.m.Y" }}
+        </p>
+        
+        <div class="mt-4">
+            <h4>📝 Tayyorlanish usuli:</h4>
+            <p>{{ recipe.description|linebreaks }}</p>
+        </div>
+        
+        {% if user.is_authenticated %}
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                {% if user_liked %}
+                    <button type="submit" name="like" class="btn btn-danger">
+                        <i class="fas fa-heart"></i> Liked ({{ recipe.total_likes }})
+                    </button>
+                {% else %}
+                    <button type="submit" name="like" class="btn btn-outline-danger">
+                        <i class="far fa-heart"></i> Like ({{ recipe.total_likes }})
+                    </button>
+                {% endif %}
+            </form>
+        {% else %}
+            <p class="text-muted">❤️ {{ recipe.total_likes }} like | 
+                <a href="{% url 'login' %}">Like bosish uchun kiring</a>
+            </p>
+        {% endif %}
+        
+        {% if user.is_authenticated and user.is_admin_user %}
+            <div class="mt-3">
+                <a href="{% url 'recipe_edit' recipe.id %}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Tahrirlash
+                </a>
+                <a href="{% url 'recipe_delete' recipe.id %}" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> O'chirish
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">💬 Izohlar ({{ comments.count }})</h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% for comment in comments %}
+                    <div class="mb-3">
+                        <strong>{{ comment.user.username }}</strong>
+                        <small class="text-muted">{{ comment.created_at|date:"H:i, d.m.Y" }}</small>
+                        <p class="mb-1">{{ comment.text }}</p>
+                        <hr>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">Hozircha izohlar mavjud emas.</p>
+                {% endfor %}
+            </div>
+            
+            {% if user.is_authenticated %}
+                <div class="card-footer">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <textarea name="comment_text" class="form-control" rows="3" placeholder="Izoh qoldirish..."></textarea>
+                        </div>
+                        <button type="submit" name="comment" class="btn btn-primary btn-sm">Izoh qoldirish</button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="card-footer text-center">
+                    <a href="{% url 'login' %}" class="btn btn-link">Izoh qoldirish uchun kiring</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

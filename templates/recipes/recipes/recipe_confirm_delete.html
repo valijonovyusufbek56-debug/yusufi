@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Taomni o'chirish{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0">⚠️ Taomni o'chirish</h3>
+            </div>
+            <div class="card-body text-center">
+                <p class="fs-5">"{{ recipe.title }}" taomini o'chirmoqchimisiz?</p>
+                <p class="text-danger">Bu amal qaytarilmas!</p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn btn-danger">Ha, o'chirish</button>
+                        <a href="{% url 'recipe_detail' recipe.id %}" class="btn btn-secondary">Bekor qilish</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
